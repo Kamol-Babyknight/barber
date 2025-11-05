@@ -1,12 +1,94 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { useLanguage } from '@shared/lib/i18n'
+import { useLanguage, Language } from '@shared/lib/i18n'
 import { CatalogItem } from '../model/types'
 
 const FALLBACK_TITLE = {
   ru: 'Без названия',
   uz: 'Nomlanmagan',
 } as const
+
+const RAW_TAG_ENTRIES: Array<[string, string]> = [
+  ['Парикмахерские услуги', 'hair_services'],
+  ['Sartaroshlik xizmatlari', 'hair_services'],
+  ['Борода', 'beard'],
+  ['Soqol', 'beard'],
+  ['Массаж', 'massage'],
+  ['Massaj', 'massage'],
+  ['Барбершоп', 'barbershop'],
+  ['Barbershop', 'barbershop'],
+  ['Маникюр', 'manicure'],
+  ['Manikyur', 'manicure'],
+  ['Косметология', 'cosmetology'],
+  ['Kosmetologiya', 'cosmetology'],
+  ['Уход за лицом', 'face_care'],
+  ['Yuz parvarishi', 'face_care'],
+  ['Мужской зал', 'men_hall'],
+  ['Erkaklar zali', 'men_hall'],
+  ['Детский уход', 'kids_care'],
+  ['Bolalar parvarishi', 'kids_care'],
+  ['Мобильный мастер', 'mobile_master'],
+  ['Mobil usta', 'mobile_master'],
+  ['SPA', 'spa'],
+]
+
+const RAW_TAG_MAP: Record<string, string> = Object.fromEntries(RAW_TAG_ENTRIES)
+
+const LOCALIZED_TAGS: Record<Language, Record<string, string>> = {
+  ru: {
+    hair_services: 'Парикмахерские услуги',
+    beard: 'Борода',
+    massage: 'Массаж',
+    barbershop: 'Барбершоп',
+    manicure: 'Маникюр',
+    cosmetology: 'Косметология',
+    face_care: 'Уход за лицом',
+    men_hall: 'Мужской зал',
+    kids_care: 'Детский уход',
+    mobile_master: 'Мобильный мастер',
+    spa: 'SPA',
+  },
+  uz: {
+    hair_services: 'Sartaroshlik xizmatlari',
+    beard: 'Soqol',
+    massage: 'Massaj',
+    barbershop: 'Barbershop',
+    manicure: 'Manikyur',
+    cosmetology: 'Kosmetologiya',
+    face_care: 'Yuz parvarishi',
+    men_hall: 'Erkaklar zali',
+    kids_care: 'Bolalar parvarishi',
+    mobile_master: 'Mobil usta',
+    spa: 'SPA',
+  },
+}
+
+const LOCATION_TRANSLATIONS: Record<Language, Record<string, string>> = {
+  ru: {
+    'The Pearl, Corso Venezia, Doha': 'The Pearl, Corso Venezia, Доха',
+    'Амстердам, центр': 'Амстердам, центр',
+    'Etihad Plaza — Абу-Даби': 'Etihad Plaza — Абу-Даби',
+    'An Narjis, Эр-Рияд': 'An Narjis, Эр-Рияд',
+    'Даунтаун, Виктория': 'Даунтаун, Виктория',
+    'Ташкент, Юнусабад': 'Ташкент, Юнусабад',
+    'Ташкент, Чиланзар': 'Ташкент, Чиланзар',
+    'Самарканд, центр': 'Самарканд, центр',
+    'Фергана, новый город': 'Фергана, новый город',
+    'Наманган': 'Наманган',
+  },
+  uz: {
+    'The Pearl, Corso Venezia, Doha': 'The Pearl, Corso Venezia, Doha',
+    'Амстердам, центр': 'Amsterdam, markaz',
+    'Etihad Plaza — Абу-Даби': 'Etihad Plaza — Abu-Dabi',
+    'An Narjis, Эр-Рияд': 'An Narjis, Ar-Riyod',
+    'Даунтаун, Виктория': 'Downtown, Viktoriya',
+    'Ташкент, Юнусабад': 'Toshkent, Yunusobod',
+    'Ташкент, Чиланзар': 'Toshkent, Chilonzor',
+    'Самарканд, центр': 'Samarqand, markaz',
+    'Фергана, новый город': "Farg'ona, yangi shahar",
+    'Наманган': 'Namangan',
+  },
+}
 
 const formatNumeric = (formatter: Intl.NumberFormat, value?: number | null) => {
   if (value == null) return null
@@ -19,6 +101,14 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
   const { language } = useLanguage()
   const numberFormatter = React.useMemo(
     () => new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'uz-Latn-UZ'),
+    [language]
+  )
+
+  const localizeTag = React.useCallback(
+    (tag: string) => {
+      const key = RAW_TAG_MAP[tag] ?? tag
+      return LOCALIZED_TAGS[language][key] ?? key
+    },
     [language]
   )
 
@@ -47,7 +137,15 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
       ? anyItem.address
       : anyItem.address?.full ?? anyItem.addressLine ?? ''
 
-  const displayLocation = city || district ? [city, district].filter(Boolean).join(', ') : address
+  const rawLocation = React.useMemo(() => {
+    const base = city || district ? [city, district].filter(Boolean).join(', ') : address
+    return base.trim()
+  }, [city, district, address])
+
+  const localizedLocation = React.useMemo(() => {
+    const dict = LOCATION_TRANSLATIONS[language]
+    return dict?.[rawLocation] ?? rawLocation
+  }, [language, rawLocation])
 
   const rating = anyItem.rating ?? anyItem.stars ?? anyItem.rate ?? null
   const reviews =
@@ -135,7 +233,7 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
               <span className="inline-flex items-center gap-1 text-[var(--c-ink-600,#6B7280)]">
                 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
                   <path
-                    d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9Z"
+                    d="M21 15a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9З"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.6"
@@ -149,7 +247,7 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
           </div>
         )}
 
-        {displayLocation && (
+        {rawLocation && (
           <div className="mt-1 text-sm text-[var(--c-ink-600,#6B7280)] line-clamp-1 flex items-center gap-1">
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -162,14 +260,14 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
               />
               <circle cx="12" cy="11" r="2.5" fill="currentColor" />
             </svg>
-            <span>{displayLocation}</span>
+            <span>{localizedLocation}</span>
           </div>
         )}
 
         <div className="mt-auto flex flex-wrap gap-2">
           {(anyItem.tags ?? []).slice(0, 2).map((tag: string) => (
             <span key={tag} className="px-3 py-1 rounded-full border text-xs bg-white">
-              {tag}
+              {localizeTag(tag)}
             </span>
           ))}
         </div>
@@ -191,4 +289,3 @@ export const CatalogCard: React.FC<{ item: CatalogItem }> = ({ item }) => {
     </Link>
   )
 }
-
