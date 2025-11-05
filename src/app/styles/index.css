@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@600&family=Manrope:wght@700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --c-primary:#2563EB;
+  --c-primary-hover:#1D4ED8;
+  --c-mint:#10B981;
+  --c-warning:#F59E0B;
+  --c-danger:#EF4444;
+  --c-info:#22D3EE;
+  --c-ink-900:#0B0F14;
+  --c-ink-600:#334155;
+  --c-ink-500:#64748B;
+  --c-stroke:#E5E7EB;
+  --c-stroke-dark:#1F2937;
+  --c-stroke-subtle:#CBD5E1;
+  --c-surface:#FFFFFF;
+  --c-surface-muted:#F8FAFC;
+  --c-surface-ghost:#F1F5F9;
+}
+
+html, body, #root { height: 100%; background: var(--c-surface); color: var(--c-ink-900); }
+.scrollbar-none::-webkit-scrollbar{ display:none; }
+.dragging { cursor: grabbing !important; }
+
+/* alias for older classnames */
+.no-scrollbar::-webkit-scrollbar{ display:none; }
+.no-scrollbar{ scrollbar-width: none; }
+
+
+@layer base {
+  html { @apply font-sans antialiased; }
+}
+
+
+/* Optional: self-host SF Pro (provide font files in /public/fonts) */
+@font-face {
+  font-family: 'SF Pro Display';
+  src: local('SF Pro Display'), local('SFProDisplay-Regular'),
+       url('/fonts/SFProDisplay-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Unified interactive pill buttons inside hero search */
+.seg-btn{ display:flex; align-items:center; gap:.5rem; height:3rem; border-radius:9999px; padding:0 .75rem; transition:background-color .15s ease, box-shadow .15s ease, color .15s ease; }
+.seg-btn:hover{ background: var(--c-surface-ghost); box-shadow: inset 0 0 0 1px var(--c-stroke); }
+.seg-btn:focus-visible{ outline:2px solid var(--c-primary); outline-offset:2px; }
+.seg-caret{ margin-left:.5rem; color: var(--c-ink-500); }
+.seg-icon{ flex:0 0 auto; }
+@font-face {
+  font-family: 'SF Pro Display';
+  src: local('SF Pro Display Medium'), local('SFProDisplay-Medium'),
+       url('/fonts/SFProDisplay-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Pro Display';
+  src: local('SF Pro Display Semibold'), local('SFProDisplay-Semibold'),
+       url('/fonts/SFProDisplay-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+.seg-btn{ white-space:nowrap; }
